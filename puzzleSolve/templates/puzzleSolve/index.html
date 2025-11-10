@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chess App</title>
+
+    <!-- Chessboard.js CSS + JS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #fafafa;
+        }
+        #board {
+            width: 400px;
+        }
+    </style>
+</head>
+<body>
+    <h2>CrowChess Puzzle Solver</h2>
+
+    <div id="board"></div>
+    <div id="status">Loading puzzle...</div>
+    <button id="new-puzzle">New Puzzle</button>
+    
+    <script>
+        // Use Lichess piece images instead of the broken default
+        const pieceTheme = (piece) => {
+            return `https://lichess1.org/assets/piece/alpha/${piece}.svg`;
+        };
+        const boardconfig = {
+            draggable: true,
+            position: 'start',
+            pieceTheme: pieceTheme,
+        };
+
+        var game = new Chess()
+
+        function loadPuzzle() {
+            $.getJSON("{% url 'puzzleSolve:get_puzzle' %}", function(data) {
+                console.log("Loaded puzzle:", data);
+
+                // Initialize chess position
+                board.position(data.fen);
+                $("#status").text(data.description || "Solve the puzzle!");
+            }).fail(function() {
+                $("#status").text("⚠️ Could not load puzzle data.");
+            });
+        }
+
+        function onDragStart (source, piece, position, orientation) {
+            // do not pick up pieces if the game is over
+            if (game.game_over()) return false
+
+            // only pick up pieces for the side to move
+            if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+                (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
+                return false
+            }
+        }
+    
+        $(document).ready(function() {
+            board = Chessboard('board', boardconfig);
+            $("#new-puzzle").on("click", loadPuzzle);
+            loadPuzzle();
+        });
+    </script>
+</body>
+</html>

@@ -1,3 +1,6 @@
 from django.contrib import admin
+from .models import Puzzle
 
-# Register your models here.
+@admin.register(Puzzle)
+class PuzzleAdmin(admin.ModelAdmin):
+    list_display = ("description", "fen")
