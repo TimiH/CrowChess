@@ -14,5 +14,7 @@ def get_puzzle(request):
     return JsonResponse({
         "fen": puzzle.fen,
         "solution": puzzle.solution,
-        "description": puzzle.description,
+#       "description": puzzle.description,
+#       "themes" : puzzle.themes,
+#       "id" : puzzle.puzzleId,
     })
