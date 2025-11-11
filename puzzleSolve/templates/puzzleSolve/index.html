@@ -38,7 +38,7 @@
 
     <script>
         var board = null
-        var game = new Chess()
+        var game = null
         // Use Lichess piece images instead of the broken default
         const pieceTheme = (piece) => {
             return `https://lichess1.org/assets/piece/alpha/${piece}.svg`;
@@ -55,10 +55,16 @@
         function loadPuzzle() {
             $.getJSON("{% url 'puzzleSolve:get_puzzle' %}", function (data) {
                 console.log("Loaded puzzle:", data);
-
                 // Initialize chess position
-                board.position(data.fen);
-                game.fen(data.fen);
+                game = new Chess(fen=data.fen);
+                
+                console.log("Before first move:",data.solution[0], game.fen());
+                console.log(game.ascii());
+                game.move(data.solution[0], { sloppy: true });
+                console.log("After first move:",data.solution[0], game.fen());
+                console.log(game.ascii());
+
+                board.position(game.fen());
                 $("#status").text(data.description || "Solve the puzzle!");
             }).fail(function () {
                 $("#status").text("⚠️ Could not load puzzle data.");
@@ -89,6 +95,7 @@
 
             //updateStatus()
         }
+
         function onSnapEnd() {
             board.position(game.fen())
         }
@@ -96,7 +103,7 @@
         $(document).ready(function () {
             board = Chessboard('board', boardconfig);
             $("#new-puzzle").on("click", loadPuzzle);
-            loadPuzzle();
+            //loadPuzzle();
         });
     </script>
 </body>
