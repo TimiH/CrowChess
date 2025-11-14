@@ -48,7 +48,7 @@ class Command(BaseCommand):
                     puzzleId=row["PuzzleId"],
                     fen=row["FEN"],
                     solution=row["Moves"].split(),
-                    themes=row["Themes"].split(",") if row["Themes"] else [],
+                    themes=row["Themes"].split() if row["Themes"] else [],
                     description=None,
                     pgn=[]
                     
