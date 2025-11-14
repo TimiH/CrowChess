@@ -17,14 +17,26 @@
     <style>
         body {
             display: flex;
+            flex-direction: column; /* stack children vertically */
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            background-color: #fafafa;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            gap: 12px; /* space between h2, board, status, button */
+            background-color: rgb(87, 87, 90);
         }
 
         #board {
             width: 400px;
+        }
+
+        #status {
+            margin-top: 8px;
+        }
+
+        #new-puzzle {
+            margin-top: 8px;
         }
     </style>
 </head>
@@ -131,15 +143,15 @@
                 // Initialize chess position
                 game = new Chess(fen = data.fen);
 
-                console.log("Before first move:", data.solution[currenMoveIndex], game.fen(), solutionMoves);
-                console.log(game.ascii());
+                //console.log("Before first move:", data.solution[currenMoveIndex], game.fen(), solutionMoves);
+                //console.log(game.ascii());
 
                 // Make the first move automatically for the opponent
                 var firstMoveUci = getNextMoveFromSolution();
                 makeUciMove(firstMoveUci);
 
-                console.log("After first move:", data.solution[currenMoveIndex], game.fen(), solutionMoves);
-                console.log(game.ascii());
+                // console.log("After first move:", data.solution[currenMoveIndex], game.fen(), solutionMoves);
+                // console.log(game.ascii());
 
                 board.position(game.fen());
                 $("#status").text(data.description || "Solve the puzzle!");
