@@ -4,6 +4,7 @@
 *.pyc
 __pycache__
 db.sqlite3
+*.csv
 media
 
 # Backup files # 
@@ -137,3 +138,4 @@ GitHub.sublime-settings
 !.vscode/extensions.json 
 .history
 .vscode/launch.json
+puzzleSolve/data/lichess_db_puzzle.csv
