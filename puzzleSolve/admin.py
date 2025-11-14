@@ -3,4 +3,4 @@ from .models import Puzzle
 
 @admin.register(Puzzle)
 class PuzzleAdmin(admin.ModelAdmin):
-    list_display = ("description", "fen")
+    list_display = ("description","solution", "fen", "puzzleId", "themes")
