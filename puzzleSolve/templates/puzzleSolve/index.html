@@ -30,7 +30,7 @@
 </head>
 
 <body>
-    <h2>CrowChess Puzzle Solver</h2>
+    <h2>CrowChess Puzzle Solver </h2>
 
     <div id="board"></div>
     <div id="status">Loading puzzle...</div>
@@ -39,6 +39,12 @@
     <script>
         var board = null
         var game = null
+        var solutionMoves = [];
+
+        var currenMoveIndex = 0
+        var puzzleStatus = "solving"; // "solving", "solved", "failed"
+        var lastMoveTo = null;
+
         // Use Lichess piece images instead of the broken default
         const pieceTheme = (piece) => {
             return `https://lichess1.org/assets/piece/alpha/${piece}.svg`;
@@ -52,16 +58,87 @@
             onSnapEnd: onSnapEnd,
         };
 
+        // do not pick up pieces if the game is over
+        // only pick up pieces for the side to move
+        function onDragStart(source, piece, position, orientation) {
+            if (game.game_over()) return false
+
+            // only pick up pieces for the side to move
+            if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+                (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
+                return false
+            };
+        }
+
+        // Needed for promotion, castling
+        function onSnapEnd() {
+            // only update if board.position game.fen diff?
+            board.position(game.fen());
+        };
+
+        function onDrop(source, target) {
+            var playerMove = makeMove(source, target);
+
+            // illegal move
+            if (playerMove === null) return 'snapback';
+
+            if (playerMove) {
+                console.log("Player attempted move:", playerMove.san);
+                var solutionMove = getNextMoveFromSolution();
+                checkPlayerSolution(playerMove, solutionMove);
+            }
+        };
+
+        //maybe async this later
+        function getNextMoveFromSolution() {
+            return solutionMoves.pop(); //does this return null if empty?
+        }
+
+        function checkPlayerSolution(playerMove, solutionMove) {
+            console.log("Player move:", playerMove);
+            console.log("Expected solution move:", solutionMove);
+
+            solutionFrom = solutionMove.slice(0, 2);
+            solutionTo = solutionMove.slice(2, 4);
+
+            if (playerMove.from === solutionFrom && playerMove.to === solutionTo) {
+                console.log("Correct move!");
+                //make the solution move for the opponent
+                nextSolutionMoves = getNextMoveFromSolution();
+                if (nextSolutionMoves) {
+                    makeUciMove(nextSolutionMoves);
+                    $("#status").text("Correct! Your turn.");
+                }
+                else { //only if solutionMoves is empty 
+                    puzzleStatus = "solved";
+                    $("#status").text("🎉 Puzzle Solved!");
+                    console.log("Puzzle completed!");
+
+                }
+            } else {
+                puzzleStatus = "failed";
+                $("#status").text("❌ Incorrect move. Try again!");
+            }
+        }
+
+
         function loadPuzzle() {
             $.getJSON("{% url 'puzzleSolve:get_puzzle' %}", function (data) {
                 console.log("Loaded puzzle:", data);
+                solutionMoves = data.solution;
+                solutionMoves.reverse(); // Reverse to use pop
+
                 // Initialize chess position
-                game = new Chess(fen=data.fen);
-                
-                console.log("Before first move:",data.solution[0], game.fen());
+                game = new Chess(fen = data.fen);
+
+                console.log("Before first move:", data.solution[currenMoveIndex], game.fen(), solutionMoves);
                 console.log(game.ascii());
-                game.move(data.solution[0], { sloppy: true });
-                console.log("After first move:",data.solution[0], game.fen());
+
+                // Make the first move automatically for the opponent
+                var firstMoveUci = getNextMoveFromSolution();
+                makeUciMove(firstMoveUci);
+
+                console.log("After first move:", data.solution[currenMoveIndex], game.fen(), solutionMoves);
                 console.log(game.ascii());
 
                 board.position(game.fen());
@@ -71,33 +148,30 @@
             });
         }
 
-        function onDragStart(source, piece, position, orientation) {
-            // do not pick up pieces if the game is over
-            if (game.game_over()) return false
-
-            // only pick up pieces for the side to move
-            if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
-                (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
-                return false
-            }
-        }
-
-        function onDrop(source, target) {
-            // see if the move is legal
+        //used for Drag events that have source and Target
+        function makeMove(source, target) {
             var move = game.move({
                 from: source,
                 to: target,
-                promotion: 'q' // NOTE: always promote to a queen for example simplicity
-            })
+                promotion: 'q' // NOTE: always promote to a queen for simplicity
+            });
 
-            // illegal move
-            if (move === null) return 'snapback'
+            currenMoveIndex++;
+            lastMoveTo = target;
 
-            //updateStatus()
+            return move;
         }
 
-        function onSnapEnd() {
-            board.position(game.fen())
+        // this is only for moves that come from the Solution in uci
+        function makeUciMove(san) {
+            var move = game.move(san, { sloppy: true });
+
+            //unsure if needed because this is not a snap event that would trigger update chessboard
+            //board.position(game.fen());
+            currenMoveIndex++;
+            lastMoveTo = move.to;
+
+            return move;
         }
 
         $(document).ready(function () {
