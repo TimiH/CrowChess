@@ -5,8 +5,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Chess App</title>
-    <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <title>Crow Chess</title>
+    <link rel="shortcut icon" type="image/png" href="{% static 'images/favicon.background.png' %}">
     <!-- Chessboard.js CSS + JS -->
     <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
@@ -17,13 +17,15 @@
     <style>
         body {
             display: flex;
-            flex-direction: column; /* stack children vertically */
+            flex-direction: column;
+            /* stack children vertically */
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
             padding: 20px;
-            gap: 12px; /* space between h2, board, status, button */
+            gap: 12px;
+            /* space between h2, board, status, button */
             background-color: rgb(87, 87, 90);
         }
 
